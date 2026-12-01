@@ -137,10 +137,15 @@ assert not list(tmp.glob("**/*.tmp")), "残留 .tmp 文件"
 results.append(("settings.json: 无变化跳过 + 改动前备份 + 自定义键保留", True))
 
 # ---------- 测试5: 真实工程回归(可选, 本机没有就跳过) ----------
-# 想用自己机器上的工程跑: 设环境变量 KEIL_REAL_PROJECTS, 多个路径用 ";" 分隔
+# 用自己的工程跑: KEIL_REAL_PROJECTS="D:\proj_a;D:\proj_b" (引号内用 ";" 分隔)
+# 想顺带校验条数: KEIL_REAL_EXPECT="proj_a=120;proj_b=45", 不设就只校验非空
+REAL = [p.strip() for p in os.environ.get("KEIL_REAL_PROJECTS", "").split(";") if p.strip()]
+REAL = [p for p in REAL if Path(p).is_dir()]
 _expect = {}
-_cands = [p.strip() for p in os.environ.get("KEIL_REAL_PROJECTS", "").split(";") if p.strip()]
-REAL = [p for p in _cands if Path(p).is_dir()]
+for _item in os.environ.get("KEIL_REAL_EXPECT", "").split(";"):
+    _k, _, _v = _item.partition("=")
+    if _k.strip() and _v.strip().isdigit():
+        _expect[_k.strip()] = int(_v.strip())
 if not REAL:
     results.append(("真实工程回归: 跳过(本机未找到, 可用 KEIL_REAL_PROJECTS 指定)", True))
 for root in REAL:
