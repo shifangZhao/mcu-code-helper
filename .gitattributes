@@ -1,0 +1,7 @@
+# 统一换行, 免得 Windows 上反复提示 LF/CRLF
+* text=auto eol=lf
+
+# 二进制, 别做换行转换
+*.ico binary
+*.png binary
+*.exe binary
