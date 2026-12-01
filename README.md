@@ -54,15 +54,15 @@ Keil 的编辑器跳转和补全一直不太好用，VSCode 的编辑体验明�
 
 ### 方式一：直接下 exe（给同事用）
 
-到 [Releases](../../releases/latest) 下载 `Embedded2VSCode-x.y.z-win64.zip`，解压后双击 `嵌入式转VSCode助手.exe`。不需要装 Python。
+到 [Releases](../../releases/latest) 下载 `mcu-to-vscode-x.y.z-win64.zip`，解压后双击 `嵌入式转VSCode助手.exe`。不需要装 Python。
 
 也可以把工程文件夹**直接拖到 exe 图标上**，路径会自动填好。
 
 ### 方式二：从源码运行
 
 ```bash
-git clone https://github.com/shifangZhao/keil-to-vscode.git
-cd keil-to-vscode
+git clone https://github.com/shifangZhao/mcu-to-vscode.git
+cd mcu-to-vscode
 pip install -r requirements.txt
 python main.py
 ```

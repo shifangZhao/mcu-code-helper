@@ -40,13 +40,13 @@ Folders named `docs / examples / 开发资料 / 例程 …`, `build / objects / 
 
 ## Quick start
 
-**Option 1 — download the exe.** Grab `Embedded2VSCode-x.y.z-win64.zip` from [Releases](../../releases/latest), unzip, double-click. No Python needed. You can also drag a project folder onto the exe icon to prefill the path.
+**Option 1 — download the exe.** Grab `mcu-to-vscode-x.y.z-win64.zip` from [Releases](../../releases/latest), unzip, double-click. No Python needed. You can also drag a project folder onto the exe icon to prefill the path.
 
 **Option 2 — run from source.**
 
 ```bash
-git clone https://github.com/shifangZhao/keil-to-vscode.git
-cd keil-to-vscode
+git clone https://github.com/shifangZhao/mcu-to-vscode.git
+cd mcu-to-vscode
 pip install -r requirements.txt
 python main.py
 ```
