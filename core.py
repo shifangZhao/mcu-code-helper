@@ -727,6 +727,7 @@ def record_watch(root: Path):
     """把工程根和其中每个 uvprojx 的哈希记进配置。
     Keil 里加文件/改路径/挪位置都会动 uvprojx, 哈希一变就能被发现。"""
     try:
+        root = Path(root).resolve()  # 统一绝对路径: 同一目录存成短路径/长路径两条会互相打架
         hashes = {}
         for uv in find_projects(root):
             try:
@@ -736,6 +737,12 @@ def record_watch(root: Path):
                 pass
         watch = load_config().get("watch") or {}
         if isinstance(watch, dict):
+            for old in [k for k in watch if k != str(root)]:
+                try:
+                    if Path(old).resolve() == root:
+                        watch.pop(old, None)  # 同一目录的旧写法(8.3 短路径等), 换成当前这条
+                except OSError:
+                    pass
             watch[str(root)] = hashes
             save_config(watch=watch)
     except Exception:

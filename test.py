@@ -30,7 +30,8 @@ main.CONFIG_DIR = _cfg_tmp  # 测试断言用
 results = []
 
 # ---------- 测试1: 多 target 解析 ----------
-tmp = Path(tempfile.mkdtemp())
+# resolve(): 名单里存的是绝对长路径, 断言用同一种写法, 免得 8.3 短路径(TEMP 常见)对不上
+tmp = Path(tempfile.mkdtemp()).resolve()
 UV = """<?xml version="1.0" encoding="UTF-8"?>
 <Project>
   <Targets>
@@ -205,7 +206,7 @@ results.append(("工程删除自愈: 遗留提示 + 记录清空 + 不再误报"
 
 # ---------- 测试10: 监控巡检 ----------
 import tempfile as _td
-tmp3 = Path(_td.mkdtemp())
+tmp3 = Path(_td.mkdtemp()).resolve()
 # 复用测试1的结构: proj/ 下放 uvprojx, src 在上层
 (tmp3 / "proj").mkdir(); (tmp3 / "proj" / "inc").mkdir(); (tmp3 / "src").mkdir()
 uv3 = main.read_text_auto(next((tmp / "proj").glob("*.uvprojx"))) if any((tmp / "proj").glob("*.uvprojx")) else None
