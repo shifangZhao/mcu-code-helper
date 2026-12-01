@@ -1,4 +1,4 @@
-# 嵌入式转VSCode助手 (单 exe 单进程)
+# MCU 代码助手 (单 exe 单进程)
 # 双击 = 界面 + 托盘 + 工程监控一体; 关闭窗口缩进托盘, 监控不停止;
 # 托盘菜单可回主界面/打开日志/立即巡检/彻底退出。开机自启见"守护"按钮。
 # 核心逻辑在 core.py, 本文件负责界面与托盘。
@@ -16,7 +16,8 @@ import core
 from core import (CONFIG_DIR, STRINGS, __version__, L, load_config,
                   save_config, find_projects, detect_watch_changes, run_logged,
                   record_watch, read_text_auto, app_single_instance_guard,
-                  daemon_autostart_enabled, set_daemon_autostart, registry_keil_root)
+                  daemon_autostart_enabled, set_daemon_autostart, registry_keil_root,
+                  purge_stale_autostart)
 
 def build_tray(show_cb, logs_cb, scan_cb, exit_cb):
     """托盘图标: 回调注入, 便于测试; pystray.run() 由 tray_loop 调用。"""
@@ -696,6 +697,7 @@ if __name__ == "__main__":
         import tkinter.messagebox
         tkinter.messagebox.showinfo(L("app_title"), L("status_already_running"))
         sys.exit(0)
+    purge_stale_autostart()  # 换名前留下的自启项, 指着已删除的 exe
     try:
         App().mainloop()
     except Exception:

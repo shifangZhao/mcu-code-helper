@@ -1,7 +1,7 @@
 <div align="center">
   <img src="icon.png" width="88" alt="icon">
-  <h1>Embedded2VSCode Assistant</h1>
-  <p>Turn Keil / ESP-IDF / PlatformIO projects into configs VSCode + clangd can read<br>
+  <h1>MCU Code Helper</h1>
+  <p>Gives Keil / ESP-IDF / PlatformIO projects the configs VSCode + clangd need<br>
   Write and read code in VSCode. Build and flash stays in Keil / idf.py / PIO.</p>
 
   ![platform](https://img.shields.io/badge/platform-Windows-0078D6)
@@ -33,11 +33,11 @@ Extensions on the VSCode side: `clangd` for ARM and ESP-IDF, `C/C++` for C51 and
 
 ## Usage
 
-Grab `mcu-to-vscode-x.y.z-win64.zip` from [Releases](../../releases/latest), unzip, double-click. No Python needed. Or run from source:
+Grab `mcu-code-helper-x.y.z-win64.zip` from [Releases](../../releases/latest), unzip, double-click. No Python needed. Or run from source:
 
 ```bash
-git clone https://github.com/shifangZhao/mcu-to-vscode.git
-cd mcu-to-vscode
+git clone https://github.com/shifangZhao/mcu-code-helper.git
+cd mcu-code-helper
 pip install -r requirements.txt
 python main.py
 ```

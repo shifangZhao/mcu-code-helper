@@ -1,7 +1,7 @@
 <div align="center">
   <img src="icon.png" width="88" alt="icon">
-  <h1>嵌入式转VSCode助手</h1>
-  <p>把 Keil / ESP-IDF / PlatformIO 工程转成 VSCode + clangd 能读的配置<br>
+  <h1>MCU 代码助手</h1>
+  <p>给 Keil / ESP-IDF / PlatformIO 工程补上 VSCode + clangd 能读的配置<br>
   代码在 VSCode 里写，编译下载还在 Keil / idf.py / PIO</p>
 
   ![platform](https://img.shields.io/badge/platform-Windows-0078D6)
@@ -33,11 +33,11 @@ VSCode 侧装扩展：ARM 和 ESP-IDF 装 `clangd`；C51 和 PlatformIO 装 `C/C
 
 ## 用法
 
-先去 [Releases](../../releases/latest) 下 `mcu-to-vscode-x.y.z-win64.zip`，解压双击，不用装 Python。或者从源码跑：
+先去 [Releases](../../releases/latest) 下 `mcu-code-helper-x.y.z-win64.zip`，解压双击，不用装 Python。或者从源码跑：
 
 ```bash
-git clone https://github.com/shifangZhao/mcu-to-vscode.git
-cd mcu-to-vscode
+git clone https://github.com/shifangZhao/mcu-code-helper.git
+cd mcu-code-helper
 pip install -r requirements.txt
 python main.py
 ```

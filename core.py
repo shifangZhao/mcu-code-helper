@@ -20,12 +20,19 @@ from pathlib import Path
 __version__ = "0.6.0"
 
 # ---------- 配置目录与常量 ----------
-CONFIG_DIR_NAME = "嵌入式转VSCode助手"  # 配置目录固定用中文名, 不随界面语言变, 免得配置搬家
+# 目录名用 ASCII: 中文路径在 OneDrive 同步、压缩打包、部分备份工具里会乱码。
+# 界面显示名走 STRINGS["app_title"], 与这里无关 —— 换产品名不必搬配置。
+CONFIG_DIR_NAME = "McuCodeHelper"
 CONFIG_DIR = Path(os.environ.get("APPDATA") or Path.home()) / CONFIG_DIR_NAME
 CONFIG_PATH = CONFIG_DIR / "config.json"
-# 旧版工具名下的配置目录, 里面存过 Keil 安装路径, 读得到就用, 别让用户重配
-_LEGACY_CONFIG_PATH = (Path(os.environ.get("APPDATA") or Path.home())
-                       / "Keil转VSCode助手" / "config.json")
+# 历代产品名对应的配置目录, 按新到旧。里面存过 Keil 安装路径和自动刷新名单,
+# 读到就沿用, 首次 save_config 会把内容写到新目录(等于自动搬家)。
+_LEGACY_CONFIG_PATHS = [
+    (Path(os.environ.get("APPDATA") or Path.home())
+     / "嵌入式转VSCode助手" / "config.json"),
+    (Path(os.environ.get("APPDATA") or Path.home())
+     / "Keil转VSCode助手" / "config.json"),
+]
 
 # 扫描工程时要跳过的资料/例程目录, 避免把厂家例程也转换进来
 EXCLUDE_DIRS = {
@@ -38,7 +45,7 @@ EXCLUDE_DIRS = {
 # {x} 为 .format 占位符; 日志前缀 [OK]/[完]/[done]/[!]/[-]/[*] 由 main.py 按前缀上色, 增删会掉色
 STRINGS = {
     "zh": {
-        "app_title": "嵌入式转VSCode助手",
+        "app_title": "MCU 代码助手",
         "app_subtitle": "写代码、看代码用 VSCode,编译、下载还是用 Keil / idf.py / PIO",
         "btn_help": "使用说明", "help_title": "使用说明",
         "btn_lang": "EN",  # 按钮上显示"要切换到"的那个语言
@@ -114,7 +121,7 @@ STRINGS = {
         "log_done_final": "[完] VSCode 打开这个目录就能用了, 新建工程/改路径后重跑一次",
     },
     "en": {
-        "app_title": "MCU-to-VSCode Assistant",
+        "app_title": "MCU Code Helper",
         "app_subtitle": "Write and browse code in VSCode; build & flash stays in Keil / idf.py / PIO",
         "btn_help": "Help", "help_title": "Help",
         "btn_lang": "中文",
@@ -201,7 +208,7 @@ def L(key, **kw):
 
 
 def load_config():
-    for p in (CONFIG_PATH, _LEGACY_CONFIG_PATH):
+    for p in [CONFIG_PATH] + _LEGACY_CONFIG_PATHS:
         try:
             data = json.loads(p.read_text(encoding="utf-8"))
             if isinstance(data, dict):
@@ -1054,7 +1061,7 @@ def run_init(log, root_dir, keil_dir=None):
 
 
 # ---------- 单实例与自启 ----------
-_MUTEX_NAME = "嵌入式转VSCode助手单实例"
+_MUTEX_NAME = "McuCodeHelper.SingleInstance"
 _mutex_handle = None
 
 
@@ -1066,7 +1073,9 @@ def app_single_instance_guard():
     return ctypes.windll.kernel32.GetLastError() != 183  # ERROR_ALREADY_EXISTS
 
 RUN_KEY_PATH = r"Software\Microsoft\Windows\CurrentVersion\Run"
-RUN_VALUE_NAME = "嵌入式转VSCode助手守护"
+RUN_VALUE_NAME = "McuCodeHelper"
+# 历代产品名写进 Run 键的值名; 换名后旧值还指着已删除的 exe, 开机会弹一次找不到文件的错
+_LEGACY_RUN_VALUES = ("嵌入式转VSCode助手守护", "Keil转VSCode助手守护")
 
 
 def daemon_autostart_enabled():
@@ -1099,6 +1108,31 @@ def set_daemon_autostart(enable):
                                 winreg.KEY_SET_VALUE) as k:
                 winreg.DeleteValue(k, RUN_VALUE_NAME)
         except FileNotFoundError:
+            pass
+
+
+def purge_stale_autostart():
+    """清掉历代产品名留在 Run 键里的残留值。
+    只在它指向的 exe 已经不在了才删: 旧版本还在用的机器不该被顺手关掉自启。"""
+    try:
+        import winreg
+    except ImportError:
+        return
+    for name in _LEGACY_RUN_VALUES:
+        try:
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY_PATH) as k:
+                cmd, _ = winreg.QueryValueEx(k, name)
+        except OSError:
+            continue
+        m = re.match(r'^\s*"([^"]+)"|^\s*([^\s"]+)', str(cmd))
+        target = (m.group(1) or m.group(2)) if m else ""
+        if target and Path(target).exists():
+            continue  # 旧 exe 还在, 说明用户仍在用旧版本
+        try:
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, RUN_KEY_PATH, 0,
+                                winreg.KEY_SET_VALUE) as k:
+                winreg.DeleteValue(k, name)
+        except OSError:
             pass
 
 
