@@ -28,7 +28,9 @@ jobs:
         run: python -m compileall -q core.py main.py build.py test.py
 
       # 没有真实 Keil 工程和桌面会话: 真实工程用例自动跳过, GUI 用例靠这个变量跳过
+      # PYTHONIOENCODING: runner 控制台默认 cp1252, 中文用例名会打印成乱码
       - name: 运行自测
         env:
           SKIP_GUI_TESTS: "1"
+          PYTHONIOENCODING: "utf-8"
         run: python test.py

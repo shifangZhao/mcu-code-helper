@@ -13,6 +13,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import core
 import main
 
+# Windows 控制台默认 cp1252/cp936, 直接打印中文用例名会抛 UnicodeEncodeError
+for _stream in (sys.stdout, sys.stderr):
+    try:
+        _stream.reconfigure(errors="replace")
+    except Exception:
+        pass
+
 # Keil 安装目录: 环境变量 KEIL_ROOT 优先, 其次注册表 / 常见路径探测。
 # 都找不到就留空 —— 生成的命令不带 -isystem, 宏 / CPU / 文件清单等逻辑照样验证得了。
 KEIL_DIR = os.environ.get("KEIL_ROOT") or core.registry_keil_root() or None
