@@ -1,0 +1,6 @@
+# 运行依赖(界面 + 托盘)
+customtkinter>=5.2.0
+pystray>=0.19.5
+Pillow>=10.0.0
+
+# 打包 exe 额外需要(仅 python build.py 时用): pip install pyinstaller
